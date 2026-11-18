@@ -1,0 +1,9 @@
+main() shuru
+    int age
+    age medalo 20
+    agar(age = 20) shuru
+        age medalo 30
+    magar
+        age medalo 0
+    khatam
+khatam

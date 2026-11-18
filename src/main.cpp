@@ -1,0 +1,40 @@
+
+#include <iostream>
+#include <fstream>
+#include <sstream>
+
+#include "../include/lexer.h"
+
+using namespace std;
+
+int main() {
+
+    // Read Citu source file
+    ifstream inputFile("input/source.citu");
+
+    if (!inputFile.is_open()) {
+        cout << "Error: Cannot open source.citu" << endl;
+        return 1;
+    }
+
+    stringstream buffer;
+    buffer << inputFile.rdbuf();
+
+    string sourceCode = buffer.str();
+
+    inputFile.close();
+
+    // Create lexer
+    Lexer lexer(sourceCode);
+
+    // Perform lexical analysis
+    vector<Token> tokens = lexer.tokenize();
+
+    // Save tokens
+    lexer.saveTokens("output/01_lexer/tokens.txt");
+
+    cout << "\nLexical analysis completed!" << endl;
+    cout << "Total tokens: " << tokens.size() << endl;
+
+    return 0;
+}
