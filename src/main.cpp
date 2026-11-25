@@ -4,6 +4,7 @@
 #include <sstream>
 
 #include "../include/lexer.h"
+#include "../include/parser.h"
 
 using namespace std;
 
@@ -35,6 +36,17 @@ int main() {
 
     cout << "\nLexical analysis completed!" << endl;
     cout << "Total tokens: " << tokens.size() << endl;
+
+
+    Parser parser;
+
+    if (!parser.loadTokens("output/01_lexer/tokens.txt")) {
+        return 1;
+    }
+
+    parser.parse();
+
+    parser.saveAST("output/02_parser/ast.txt");
 
     return 0;
 }
