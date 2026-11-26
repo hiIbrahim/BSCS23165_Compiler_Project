@@ -1,1 +1,20 @@
-AST generation is not implemented yet.
+PROGRAM
+    BLOCK
+        DECLARATION
+            IDENTIFIER: age
+        ASSIGNMENT
+            IDENTIFIER: age
+            INTEGER: 20
+        IF_ELSE
+            CONDITION
+                IDENTIFIER: age
+                OPERATOR: =
+                INTEGER: 20
+            THEN_BLOCK
+                ASSIGNMENT
+                    IDENTIFIER: age
+                    INTEGER: 30
+            ELSE_BLOCK
+                ASSIGNMENT
+                    IDENTIFIER: age
+                    INTEGER: 0

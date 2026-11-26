@@ -97,19 +97,24 @@ void Parser::parse() {
 // Save AST
 void Parser::saveAST(const string& filename) {
 
-    ofstream outputFile(filename);
+    if (astRoot == nullptr) {
+        cout << "No AST available to save." << endl;
+        return;
+    }
 
-    if (!outputFile.is_open()) {
+    ofstream file(filename);
+
+    if (!file.is_open()) {
         cout << "Error: Cannot create AST file!" << endl;
         return;
     }
 
-    outputFile << "AST generation is not implemented yet.\n";
+    printAST(astRoot, file, 0);
 
-    outputFile.close();
+    file.close();
 
+    cout << "AST saved successfully to " << filename << endl;
 }
-
 
 void Parser::initializeGrammar() {
 
@@ -620,19 +625,31 @@ string Parser::getInputSymbol(const Token& token) {
 
 void Parser::parseTokens() {
 
-    stack<string> parsingStack;
+    struct StackEntry {
+        string symbol;
+        shared_ptr<ASTNode> node;
+    };
 
-    // Initialize stack
-    parsingStack.push("$");
-    parsingStack.push("PROGRAM");
+    stack<StackEntry> parsingStack;
 
     int errorCount = 0;
+    position = 0;
+
+    // Create root node
+    parseTreeRoot = make_shared<ASTNode>("PROGRAM");
+
+    // Initialize stack
+    parsingStack.push({"$", nullptr});
+    parsingStack.push({"PROGRAM", parseTreeRoot});
 
     cout << "\n========== PREDICTIVE PARSING ==========\n";
 
     while (!parsingStack.empty()) {
 
-        string top = parsingStack.top();
+        string top = parsingStack.top().symbol;
+
+        shared_ptr<ASTNode> currentNode =
+            parsingStack.top().node;
 
         string currentInput;
 
@@ -643,16 +660,21 @@ void Parser::parseTokens() {
             currentInput = "$";
         }
 
-        // Case 1: Both stack and input have $
+        // Both stack and input have reached $
         if (top == "$" && currentInput == "$") {
             parsingStack.pop();
             break;
         }
 
-        // Case 2: Stack top is a terminal
+        // Case 1: Terminal
         if (terminals.find(top) != terminals.end()) {
 
             if (top == currentInput) {
+
+                // Store actual token value in the tree
+                if (currentNode != nullptr) {
+                    currentNode->value = tokens[position].lexeme;
+                }
 
                 parsingStack.pop();
                 position++;
@@ -661,22 +683,18 @@ void Parser::parseTokens() {
 
                 cout << "Syntax Error: Expected '"
                      << top << "' but found '"
-                     << currentInput << "'"
-                     << endl;
+                     << currentInput << "'" << endl;
 
                 errorCount++;
-
-                // Assume the expected terminal was missing
                 parsingStack.pop();
             }
         }
 
-        // Case 3: Stack top is a non-terminal
+        // Case 2: Non-terminal
         else if (nonTerminals.find(top) != nonTerminals.end()) {
 
             auto entry = parsingTable.find({top, currentInput});
 
-            // A production exists in the parsing table
             if (entry != parsingTable.end()) {
 
                 int productionIndex = entry->second;
@@ -685,16 +703,33 @@ void Parser::parseTokens() {
 
                 parsingStack.pop();
 
-                // Push RHS in reverse order
-                for (int i = production.right.size() - 1; i >= 0; i--) {
+                vector<shared_ptr<ASTNode>> children;
+
+                // Create child nodes in original RHS order
+                for (const string& symbol : production.right) {
+
+                    auto child = make_shared<ASTNode>(symbol);
+
+                    children.push_back(child);
+                }
+
+                // Attach children to parent
+                if (currentNode != nullptr) {
+                    currentNode->children = children;
+                }
+
+                // Push children in reverse order
+                for (int i = children.size() - 1; i >= 0; i--) {
 
                     if (production.right[i] != "epsilon") {
-                        parsingStack.push(production.right[i]);
+
+                        parsingStack.push({
+                            production.right[i],
+                            children[i]
+                        });
                     }
                 }
             }
-
-            // No production exists: syntax error
             else {
 
                 cout << "Syntax Error: Unexpected '"
@@ -704,21 +739,20 @@ void Parser::parseTokens() {
 
                 errorCount++;
 
-                // Synchronize using FOLLOW set
+                // Error recovery using FOLLOW
                 if (currentInput == "$" ||
-                    followSets[top].find(currentInput) != followSets[top].end()) {
+                    followSets[top].find(currentInput)
+                    != followSets[top].end()) {
 
                     parsingStack.pop();
                 }
                 else {
-
-                    // Discard unexpected input token
                     position++;
                 }
             }
         }
 
-        // Case 4: Invalid symbol
+        // Case 3: Unknown symbol
         else {
 
             cout << "Parser Error: Unknown grammar symbol: "
@@ -729,15 +763,353 @@ void Parser::parseTokens() {
         }
     }
 
-    // Final result
     cout << "\n========== PARSING RESULT ==========\n";
 
     if (errorCount == 0 && parsingStack.empty()) {
+
         cout << "Syntax analysis successful!" << endl;
         cout << "Program is syntactically valid." << endl;
+
+        astRoot = generateAST(parseTreeRoot);
+
+        cout << "AST generated successfully!" << endl;
     }
     else {
+
         cout << "Syntax analysis failed!" << endl;
         cout << "Total syntax errors: " << errorCount << endl;
+
+        parseTreeRoot = nullptr;
+        astRoot = nullptr;
     }
+}
+
+void Parser::printAST(
+    shared_ptr<ASTNode> node,
+    ofstream& file,
+    int depth
+) {
+
+    if (node == nullptr) {
+        return;
+    }
+
+    // Indentation
+    for (int i = 0; i < depth; i++) {
+        file << "    ";
+    }
+
+    file << node->type;
+
+    if (!node->value.empty()) {
+        file << ": " << node->value;
+    }
+
+    file << endl;
+
+    // Print children recursively
+    for (auto child : node->children) {
+        printAST(child, file, depth + 1);
+    }
+}
+void Parser::saveParseTree(const string& filename) {
+
+    if (parseTreeRoot == nullptr) {
+        cout << "No parse tree available to save." << endl;
+        return;
+    }
+
+    ofstream file(filename);
+
+    if (!file.is_open()) {
+        cout << "Error: Cannot create parse tree file!" << endl;
+        return;
+    }
+
+    printAST(parseTreeRoot, file, 0);
+
+    file.close();
+
+    cout << "Parse tree saved successfully to "
+         << filename << endl;
+}
+
+shared_ptr<ASTNode> Parser::generateStatement(shared_ptr<ASTNode> node) {
+
+    if (node == nullptr) {
+        return nullptr;
+    }
+
+    // 1. Declaration: int age
+    if (node->type == "DECLARATION") {
+
+        auto declaration = make_shared<ASTNode>("DECLARATION");
+
+        auto identifier = node->children[1];
+
+        declaration->children.push_back(
+            make_shared<ASTNode>("IDENTIFIER", identifier->value)
+        );
+
+        return declaration;
+    }
+
+    // 2. Assignment: age medalo 20
+    if (node->type == "ASSIGNMENT_STMT") {
+
+        auto assignment = make_shared<ASTNode>("ASSIGNMENT");
+
+        auto identifier = node->children[0];
+
+        assignment->children.push_back(
+            make_shared<ASTNode>("IDENTIFIER", identifier->value)
+        );
+
+        auto expression = generateExpression(node->children[2]);
+
+        if (expression != nullptr) {
+            assignment->children.push_back(expression);
+        }
+
+        return assignment;
+    }
+
+    // 3. IF-ELSE statement
+    if (node->type == "IF_ELSE") {
+
+        auto ifElse = make_shared<ASTNode>("IF_ELSE");
+
+        // Condition
+        auto conditionNode = node->children[2];
+
+        auto condition = make_shared<ASTNode>("CONDITION");
+
+        auto left = generateExpression(conditionNode->children[0]);
+        auto relOperator = conditionNode->children[1]->children[0];
+        auto right = generateExpression(conditionNode->children[2]);
+
+        condition->children.push_back(left);
+
+        condition->children.push_back(
+            make_shared<ASTNode>("OPERATOR", relOperator->value)
+        );
+
+        condition->children.push_back(right);
+
+        ifElse->children.push_back(condition);
+
+        // Then block
+        auto thenBlock = make_shared<ASTNode>("THEN_BLOCK");
+
+        auto thenStatements = generateAST(node->children[5]);
+
+        if (thenStatements != nullptr) {
+            thenBlock->children = thenStatements->children;
+        }
+
+        ifElse->children.push_back(thenBlock);
+
+        // Else block
+        auto elseBlock = make_shared<ASTNode>("ELSE_BLOCK");
+
+        auto elseStatements = generateAST(node->children[7]);
+
+        if (elseStatements != nullptr) {
+            elseBlock->children = elseStatements->children;
+        }
+
+        ifElse->children.push_back(elseBlock);
+
+        return ifElse;
+    }
+
+    // 4. WHILE loop
+    if (node->type == "WHILE_LOOP") {
+
+        auto whileLoop = make_shared<ASTNode>("WHILE_LOOP");
+
+        // Condition
+        auto conditionNode = node->children[2];
+
+        auto condition = make_shared<ASTNode>("CONDITION");
+
+        auto left = generateExpression(conditionNode->children[0]);
+        auto relOperator = conditionNode->children[1]->children[0];
+        auto right = generateExpression(conditionNode->children[2]);
+
+        condition->children.push_back(left);
+
+        condition->children.push_back(
+            make_shared<ASTNode>("OPERATOR", relOperator->value)
+        );
+
+        condition->children.push_back(right);
+
+        whileLoop->children.push_back(condition);
+
+        // Loop body
+        auto body = generateAST(node->children[4]);
+
+        if (body != nullptr) {
+            whileLoop->children.push_back(body);
+        }
+
+        return whileLoop;
+    }
+
+    return nullptr;
+}
+shared_ptr<ASTNode> Parser::generateExpression(shared_ptr<ASTNode> node) {
+
+    if (node == nullptr) {
+        return nullptr;
+    }
+
+    // EXPRESSION -> TERM EXPRESSION_TAIL
+    if (node->type == "EXPRESSION") {
+
+        auto left = generateExpression(node->children[0]);
+        auto tail = node->children[1];
+
+        // Process all + and - operators
+        while (!tail->children.empty() &&
+               tail->children[0]->type != "epsilon") {
+
+            auto operation = tail->children[0];
+
+            auto right = generateExpression(tail->children[1]);
+
+            auto result = make_shared<ASTNode>(
+                "OPERATOR", operation->value
+            );
+
+            result->children.push_back(left);
+            result->children.push_back(right);
+
+            left = result;
+
+            tail = tail->children[2];
+        }
+
+        return left;
+    }
+
+    // TERM -> FACTOR TERM_TAIL
+    if (node->type == "TERM") {
+
+        auto left = generateExpression(node->children[0]);
+        auto tail = node->children[1];
+
+        // Process all *, / and % operators
+        while (!tail->children.empty() &&
+               tail->children[0]->type != "epsilon") {
+
+            auto operation = tail->children[0];
+
+            auto right = generateExpression(tail->children[1]);
+
+            auto result = make_shared<ASTNode>(
+                "OPERATOR", operation->value
+            );
+
+            result->children.push_back(left);
+            result->children.push_back(right);
+
+            left = result;
+
+            tail = tail->children[2];
+        }
+
+        return left;
+    }
+
+    // FACTOR
+    if (node->type == "FACTOR") {
+
+        auto child = node->children[0];
+
+        if (child->type == "IDENTIFIER" ||
+            child->type == "INTEGER") {
+
+            return make_shared<ASTNode>(
+                child->type, child->value
+            );
+        }
+
+        // Parenthesized expression
+        if (child->type == "(") {
+            return generateExpression(node->children[1]);
+        }
+    }
+
+    return nullptr;
+}
+
+shared_ptr<ASTNode> Parser::generateAST(shared_ptr<ASTNode> node) {
+
+    if (node == nullptr) {
+        return nullptr;
+    }
+
+    // PROGRAM
+    if (node->type == "PROGRAM") {
+
+        auto program = make_shared<ASTNode>("PROGRAM");
+
+        auto block = generateAST(node->children[3]);
+
+        if (block != nullptr) {
+            program->children.push_back(block);
+        }
+
+        return program;
+    }
+
+    // BLOCK
+    if (node->type == "BLOCK") {
+
+        auto block = make_shared<ASTNode>("BLOCK");
+
+        auto statements = generateAST(node->children[1]);
+
+        if (statements != nullptr) {
+            block->children = statements->children;
+        }
+
+        return block;
+    }
+
+    // STATEMENT_LIST
+    if (node->type == "STATEMENT_LIST") {
+
+        auto statementList = make_shared<ASTNode>("STATEMENT_LIST");
+
+        // Empty statement list
+        if (node->children.empty() ||
+            node->children[0]->type == "epsilon") {
+
+            return statementList;
+        }
+
+        // First statement
+        auto statement = generateStatement(node->children[0]->children[0]);
+
+        if (statement != nullptr) {
+            statementList->children.push_back(statement);
+        }
+
+        // Remaining statements
+        auto remaining = generateAST(node->children[1]);
+
+        if (remaining != nullptr) {
+
+            for (auto child : remaining->children) {
+                statementList->children.push_back(child);
+            }
+        }
+
+        return statementList;
+    }
+
+    return nullptr;
 }

@@ -3,6 +3,7 @@
 #define PARSER_H
 
 #include "token.h"
+#include "ast_node.h"
 #include <string>
 #include <vector>
 #include <map>
@@ -69,6 +70,16 @@ private:
     string getInputSymbol(const Token& token);
     void parseTokens();
 
+    shared_ptr<ASTNode> astRoot;
+    shared_ptr<ASTNode> parseTreeRoot;
+    void printAST(shared_ptr<ASTNode> node, ofstream& file, int depth);
+    
+    shared_ptr<ASTNode> generateAST(shared_ptr<ASTNode> node);
+
+    shared_ptr<ASTNode> generateExpression(shared_ptr<ASTNode> node);
+
+    shared_ptr<ASTNode> generateStatement(shared_ptr<ASTNode> node);
+
 public:
     Parser();
 
@@ -77,7 +88,7 @@ public:
     void parse();
     void saveAST(const string& filename);
 
-
+    void saveParseTree(const string& filename);
 };
 
 #endif

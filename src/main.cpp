@@ -46,7 +46,8 @@ int main() {
 
     parser.parse();
 
+    //parser.saveAST("output/02_parser/ast.txt");
+    parser.saveParseTree("output/02_parser/parse_tree.txt");
     parser.saveAST("output/02_parser/ast.txt");
-
     return 0;
 }

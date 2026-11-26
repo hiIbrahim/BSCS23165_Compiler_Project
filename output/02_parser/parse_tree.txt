@@ -1,0 +1,85 @@
+PROGRAM
+    main: main
+    (: (
+    ): )
+    BLOCK
+        shuru: shuru
+        STATEMENT_LIST
+            STATEMENT
+                DECLARATION
+                    int: int
+                    IDENTIFIER: age
+            STATEMENT_LIST
+                STATEMENT
+                    ASSIGNMENT_STMT
+                        IDENTIFIER: age
+                        medalo: medalo
+                        EXPRESSION
+                            TERM
+                                FACTOR
+                                    INTEGER: 20
+                                TERM_TAIL
+                                    epsilon
+                            EXPRESSION_TAIL
+                                epsilon
+                STATEMENT_LIST
+                    STATEMENT
+                        IF_ELSE
+                            agar: agar
+                            (: (
+                            CONDITION
+                                EXPRESSION
+                                    TERM
+                                        FACTOR
+                                            IDENTIFIER: age
+                                        TERM_TAIL
+                                            epsilon
+                                    EXPRESSION_TAIL
+                                        epsilon
+                                REL_OP
+                                    =: =
+                                EXPRESSION
+                                    TERM
+                                        FACTOR
+                                            INTEGER: 20
+                                        TERM_TAIL
+                                            epsilon
+                                    EXPRESSION_TAIL
+                                        epsilon
+                            ): )
+                            shuru: shuru
+                            STATEMENT_LIST
+                                STATEMENT
+                                    ASSIGNMENT_STMT
+                                        IDENTIFIER: age
+                                        medalo: medalo
+                                        EXPRESSION
+                                            TERM
+                                                FACTOR
+                                                    INTEGER: 30
+                                                TERM_TAIL
+                                                    epsilon
+                                            EXPRESSION_TAIL
+                                                epsilon
+                                STATEMENT_LIST
+                                    epsilon
+                            magar: magar
+                            STATEMENT_LIST
+                                STATEMENT
+                                    ASSIGNMENT_STMT
+                                        IDENTIFIER: age
+                                        medalo: medalo
+                                        EXPRESSION
+                                            TERM
+                                                FACTOR
+                                                    INTEGER: 0
+                                                TERM_TAIL
+                                                    epsilon
+                                            EXPRESSION_TAIL
+                                                epsilon
+                                STATEMENT_LIST
+                                    epsilon
+                            khatam: khatam
+                    STATEMENT_LIST
+                        epsilon
+        khatam: khatam
