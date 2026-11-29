@@ -5,6 +5,7 @@
 
 #include "../include/lexer.h"
 #include "../include/parser.h"
+#include "../include/semantic_analyzer.h"
 
 using namespace std;
 
@@ -49,5 +50,13 @@ int main() {
     //parser.saveAST("output/02_parser/ast.txt");
     parser.saveParseTree("output/02_parser/parse_tree.txt");
     parser.saveAST("output/02_parser/ast.txt");
+
+    SemanticAnalyzer analyzer;
+
+    if (analyzer.loadAST("output/02_parser/ast.txt")) {
+
+        analyzer.analyze();
+
+    }
     return 0;
 }
