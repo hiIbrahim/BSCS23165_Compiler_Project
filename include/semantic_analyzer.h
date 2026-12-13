@@ -27,6 +27,12 @@ private:
     void displaySymbolTable();
     void analyzeDeclarations(shared_ptr<ASTNode> node);
 
+    // Analyzes statements in order
+    void analyzeNode(shared_ptr<ASTNode> node);
+
+    // Checks whether identifiers are declared
+    void checkIdentifiers(shared_ptr<ASTNode> node);
+
 public:
 
     // Loads AST from parser output file
@@ -37,7 +43,7 @@ public:
 
     // Saves analysis results
     void saveResults(const string& filename);
-
+    bool hasErrors() const;
 };
 
 #endif

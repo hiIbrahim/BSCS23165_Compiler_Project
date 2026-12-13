@@ -1,0 +1,10 @@
+DECLARE age
+age = 20
+IF age > 18 GOTO L1
+GOTO L2
+L1:
+age = 25
+GOTO L3
+L2:
+age = 15
+L3:

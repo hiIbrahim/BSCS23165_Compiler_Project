@@ -200,9 +200,9 @@ void SemanticAnalyzer::analyzeDeclarations(shared_ptr<ASTNode> node) {
 }
 
 
+
 void SemanticAnalyzer::analyze() {
 
-    // Check whether AST was loaded
     if (astRoot == nullptr) {
         cout << "Error: No AST available for semantic analysis!" << endl;
         return;
@@ -214,8 +214,8 @@ void SemanticAnalyzer::analyze() {
 
     cout << "\nStarting semantic analysis..." << endl;
 
-    // Find declarations and populate symbol table
-    analyzeDeclarations(astRoot);
+    // Analyze statements in their original order
+    analyzeNode(astRoot);
 
     // Display symbol table
     displaySymbolTable();
@@ -239,4 +239,133 @@ void SemanticAnalyzer::analyze() {
             cout << error << endl;
         }
     }
+}
+
+
+void SemanticAnalyzer::saveResults(const string& filename) {
+
+    ofstream file(filename);
+
+    if (!file.is_open()) {
+        cout << "Error: Cannot create semantic output file!" << endl;
+        return;
+    }
+
+    file << "========== SEMANTIC ANALYSIS RESULT ==========\n";
+
+    if (errors.empty()) {
+
+        file << "Semantic analysis successful!\n";
+        file << "No semantic errors found.\n";
+
+    }
+    else {
+
+        file << "Semantic analysis failed!\n";
+        file << "Total semantic errors: " << errors.size() << "\n";
+
+        file << "\n========== SEMANTIC ERRORS ==========\n";
+
+        for (const string& error : errors) {
+            file << error << "\n";
+        }
+    }
+
+    file << "\n========== SYMBOL TABLE ==========\n";
+    file << "Variable Name\tData Type\n";
+
+    for (const auto& symbol : symbolTable) {
+
+        file << symbol.first << "\t\t"
+             << symbol.second << "\n";
+    }
+
+    file << "==================================\n";
+
+    file.close();
+
+    cout << "Semantic output saved successfully to "
+         << filename << endl;
+}
+
+void SemanticAnalyzer::checkIdentifiers(shared_ptr<ASTNode> node) {
+
+    if (node == nullptr) {
+        return;
+    }
+
+    // Check whether the current node is an identifier
+    if (node->type == "IDENTIFIER") {
+
+        string variableName = node->value;
+
+        // Check whether variable exists in symbol table
+        if (symbolTable.find(variableName) == symbolTable.end()) {
+
+            errors.push_back(
+                "Semantic Error: Variable '" +
+                variableName + "' is not declared."
+            );
+        }
+
+        return;
+    }
+
+    // Recursively check child nodes
+    for (auto child : node->children) {
+        checkIdentifiers(child);
+    }
+}
+
+void SemanticAnalyzer::analyzeNode(shared_ptr<ASTNode> node) {
+
+    if (node == nullptr) {
+        return;
+    }
+
+    // Handle variable declaration
+    if (node->type == "DECLARATION") {
+
+        if (!node->children.empty()) {
+
+            string variableName = node->children[0]->value;
+
+            addSymbol(variableName, "int");
+        }
+
+        return;
+    }
+
+    // Handle assignment
+    if (node->type == "ASSIGNMENT") {
+
+        if (node->children.size() >= 2) {
+
+            // Check assignment's left-hand variable
+            checkIdentifiers(node->children[0]);
+
+            // Check identifiers in right-hand expression
+            checkIdentifiers(node->children[1]);
+        }
+
+        return;
+    }
+
+    // Handle conditions
+    if (node->type == "CONDITION") {
+
+        checkIdentifiers(node);
+
+        return;
+    }
+
+    // Handle program, blocks, and nested statements
+    for (auto child : node->children) {
+
+        analyzeNode(child);
+    }
+}
+bool SemanticAnalyzer::hasErrors() const {
+
+    return !errors.empty();
 }

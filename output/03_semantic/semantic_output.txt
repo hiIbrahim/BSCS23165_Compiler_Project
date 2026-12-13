@@ -1,0 +1,8 @@
+========== SEMANTIC ANALYSIS RESULT ==========
+Semantic analysis successful!
+No semantic errors found.
+
+========== SYMBOL TABLE ==========
+Variable Name	Data Type
+age		int
+==================================

@@ -8,13 +8,13 @@ PROGRAM
         IF_ELSE
             CONDITION
                 IDENTIFIER: age
-                OPERATOR: =
-                INTEGER: 20
+                OPERATOR: >
+                INTEGER: 18
             THEN_BLOCK
                 ASSIGNMENT
                     IDENTIFIER: age
-                    INTEGER: 30
+                    INTEGER: 25
             ELSE_BLOCK
                 ASSIGNMENT
                     IDENTIFIER: age
-                    INTEGER: 0
+                    INTEGER: 15

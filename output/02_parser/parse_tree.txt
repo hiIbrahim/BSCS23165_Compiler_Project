@@ -37,11 +37,11 @@ PROGRAM
                                     EXPRESSION_TAIL
                                         epsilon
                                 REL_OP
-                                    =: =
+                                    >: >
                                 EXPRESSION
                                     TERM
                                         FACTOR
-                                            INTEGER: 20
+                                            INTEGER: 18
                                         TERM_TAIL
                                             epsilon
                                     EXPRESSION_TAIL
@@ -56,7 +56,7 @@ PROGRAM
                                         EXPRESSION
                                             TERM
                                                 FACTOR
-                                                    INTEGER: 30
+                                                    INTEGER: 25
                                                 TERM_TAIL
                                                     epsilon
                                             EXPRESSION_TAIL
@@ -72,7 +72,7 @@ PROGRAM
                                         EXPRESSION
                                             TERM
                                                 FACTOR
-                                                    INTEGER: 0
+                                                    INTEGER: 15
                                                 TERM_TAIL
                                                     epsilon
                                             EXPRESSION_TAIL

@@ -6,6 +6,7 @@
 #include "../include/lexer.h"
 #include "../include/parser.h"
 #include "../include/semantic_analyzer.h"
+#include "../include/code_generator.h"
 
 using namespace std;
 
@@ -51,12 +52,40 @@ int main() {
     parser.saveParseTree("output/02_parser/parse_tree.txt");
     parser.saveAST("output/02_parser/ast.txt");
 
+       // Semantic Analysis
     SemanticAnalyzer analyzer;
 
     if (analyzer.loadAST("output/02_parser/ast.txt")) {
 
         analyzer.analyze();
 
+        analyzer.saveResults(
+            "output/03_semantic/semantic_output.txt"
+        );
+
+        // Proceed only if semantic analysis succeeds
+        if (!analyzer.hasErrors()) {
+
+            cout << "\nSemantic analysis passed!"
+                 << endl;
+
+            // Code Generation
+            CodeGenerator generator;
+
+            if (generator.loadAST("output/02_parser/ast.txt")) {
+
+                generator.generate();
+
+                generator.saveCode(
+                    "output/04_code_generation/three_address_code.txt"
+                );
+            }
+        }
+        else {
+
+            cout << "\nCode generation skipped due to semantic errors."
+                 << endl;
+        }
     }
     return 0;
 }

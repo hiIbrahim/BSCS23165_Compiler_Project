@@ -1,9 +1,11 @@
 main() shuru
     int age
     age medalo 20
-    agar(age = 20) shuru
-        age medalo 30
+
+    agar(age > 18) shuru
+        age medalo 25
     magar
-        age medalo 0
+        age medalo 15
     khatam
+
 khatam
